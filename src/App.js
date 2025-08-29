@@ -22,13 +22,15 @@
 //   );
 // }
 
-import React from "react";
+import React, { useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from "react-router-dom";
 import {
   FaHome,
   FaUserPlus,
   FaUsers,
-  FaInfoCircle
+  FaInfoCircle,
+  FaBars,
+  FaTimes
 } from "react-icons/fa";
 
 import Home from "./components/Home";
@@ -39,23 +41,22 @@ import UserList from "./components/UserList";
 // Navbar Component
 function Navbar() {
   const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
   const getNavItem = (to, icon, label) => {
     const isActive = location.pathname === to;
     return (
-      <li className="nav-item mx-2">
+      <li className="nav-item my-2">
         <Link
           className={`nav-link d-flex align-items-center gap-2 ${
-            isActive ? "fw-bold active-link" : "text-light"
+            isActive ? "fw-bold text-warning" : "text-white"
           }`}
           to={to}
+          onClick={() => setSidebarOpen(false)} // close sidebar after click
         >
-          {/* Show icon only if active */}
-          {isActive && (
-            <span className="icon icon-active text-warning">
-              {icon}
-            </span>
-          )}
+          {icon}
           {label}
         </Link>
       </li>
@@ -63,18 +64,28 @@ function Navbar() {
   };
 
   return (
-    <nav
-      className="navbar navbar-expand-lg"
-      style={{
-        background: "linear-gradient(90deg, #BA6E8F, #9F6496)",
-        transition: "all 0.5s ease",
-      }}
-    >
-      <div className="container">
+    <>
+      {/* Top Navbar */}
+      <nav
+        className="navbar navbar-expand-lg px-3"
+        style={{
+          background: "linear-gradient(90deg, #BA6E8F, #9F6496)",
+        }}
+      >
         <Link className="navbar-brand text-white fw-bold" to="/">
           MobileApp
         </Link>
-        <div className="collapse navbar-collapse show">
+
+        {/* Hamburger Button for Mobile */}
+        <button
+          className="btn text-white d-lg-none ms-auto"
+          onClick={toggleSidebar}
+        >
+          <FaBars size={24} />
+        </button>
+
+        {/* Normal Menu for Large Screens */}
+        <div className="collapse navbar-collapse d-none d-lg-block">
           <ul className="navbar-nav ms-auto mb-2 mb-lg-0">
             {getNavItem("/", <FaHome />, "Home")}
             {getNavItem("/registration", <FaUserPlus />, "Registration")}
@@ -82,8 +93,46 @@ function Navbar() {
             {getNavItem("/about", <FaInfoCircle />, "About")}
           </ul>
         </div>
+      </nav>
+
+      {/* Sidebar for Mobile */}
+      <div
+        className={`position-fixed top-0 start-0 text-white p-3 vh-100 ${
+          sidebarOpen ? "show" : "hide"
+        }`}
+        style={{
+          width: "250px",
+          transition: "transform 0.3s ease-in-out",
+          transform: sidebarOpen ? "translateX(0)" : "translateX(-100%)",
+          zIndex: 1050,
+          background: "linear-gradient(180deg, #BA6E8F, #9F6496)", // same gradient
+        }}
+      >
+        {/* Close button */}
+        <button
+          className="btn text-white mb-3"
+          onClick={toggleSidebar}
+        >
+          <FaTimes size={22} />
+        </button>
+
+        <ul className="navbar-nav">
+          {getNavItem("/", <FaHome />, "Home")}
+          {getNavItem("/registration", <FaUserPlus />, "Registration")}
+          {getNavItem("/users", <FaUsers />, "User List")}
+          {getNavItem("/about", <FaInfoCircle />, "About")}
+        </ul>
       </div>
-    </nav>
+
+      {/* Overlay when sidebar open */}
+      {sidebarOpen && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50"
+          onClick={toggleSidebar}
+          style={{ zIndex: 1040 }}
+        ></div>
+      )}
+    </>
   );
 }
 

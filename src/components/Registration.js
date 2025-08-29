@@ -103,13 +103,9 @@
 // export default Registration;
 
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-
 import { db } from "../firebase"; 
 import { collection, addDoc } from "firebase/firestore";
 import "./Registration.css";
-
- // Make sure your style.css includes below styles
 
 function Registration() {
   const [name, setName] = useState("");
@@ -121,7 +117,6 @@ function Registration() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // ✅ Validation
     if (name.length < 3) {
       alert("Name must be at least 3 characters");
       return;
